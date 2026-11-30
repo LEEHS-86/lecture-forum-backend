@@ -3,8 +3,9 @@ import { Prisma } from "../generated/prisma/client.ts";
 import userService from "../services/userService.ts";
 import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
-import { CreateUserInputType } from "../schemas/createUser.ts";
+import { CreateUserInputType } from "../schemas/user/createUser.ts";
 import jwtUtility from "../utils/jwt/jwtUtility.ts";
+import { LoginInputType } from "../schemas/user/login.ts";
 
 // userController 라는 이름의 "user"는
 // 경로 상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
@@ -84,7 +85,7 @@ const login = async (req: Request, res: Response) => {
     try {
         // login 이라는 기능은,
         // 들어온 비밀번호 값과 데이터베이스에서 조회해서 가져온 비밀번호 값을 비교하는 일
-        const { username, password } = req.body;
+        const { username, password }: LoginInputType = req.body;
 
         const user = await userService.getUserByUsername(username);
         if (!user || user.deletedAt) {
@@ -116,15 +117,15 @@ const login = async (req: Request, res: Response) => {
             token,
         });
     } catch (error) {
-        if (error instanceof  Error) {
+        if (error instanceof Error) {
             if (error.message === "INVALID_CREDENTIALS") {
-                res.status(401).json({message: "아이디 또는 비밀번호가 일치하지 않습니다."});
+                res.status(401).json({ message: "아이디 또는 비밀번호가 일치하지 않습니다." });
                 return;
             }
         }
 
         console.log(error);
-        res.status(500).json({message: "로그인 처리 중 서버 에러가 발생했습니다." });
+        res.status(500).json({ message: "로그인 처리 중 서버 에러가 발생했습니다." });
     }
 };
 
