@@ -22,9 +22,9 @@ app.use(express.json());
 // URL은 한글을 원래 포함할 수 없기 때문에 변환을 하게 되는데, 그것을 한글로 받아들일 수 있게 하는 기능
 app.use(express.urlencoded({ extended: true }));
 
-// 교차 출처 리소스 공유 (CORS)를 허용하는건 백엔드에서 증명하여 허용해야함  -> cors(옵션)
+// 교차 출처 리소스 공유 (CORS)를 허용하는건 백엔드에서 증명하여 허용해야 함 -> cors(옵션)
 // cors() 만 사용하면 모든 프론트엔드 주소에서 요청이 들어오는 걸 허용 증명을 하는 것
-// cors({ origin: "주소" })를 통해 특정 주소에 대해서만 허용 증명을 할 수 있음
+// cors({ origin: "주소" }) 를 통해 특정 주소에 대해서만 허용 증명을 할 수 있음
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 // 이 앱에 Request가 들어올 때의 경로를 읽어서
