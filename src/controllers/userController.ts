@@ -3,7 +3,7 @@ import { Prisma } from "../generated/prisma/client.ts";
 import userService from "../services/userService.ts";
 import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
-import { CreateUserInputType } from "../schemas/user/createUser.ts";
+import { CreateUserInputType } from "../schemas/createUser.ts";
 import jwtUtility from "../utils/jwt/jwtUtility.ts";
 
 // userController 라는 이름의 "user"는
@@ -116,10 +116,15 @@ const login = async (req: Request, res: Response) => {
             token,
         });
     } catch (error) {
-        // 1. req에 값이 부족할 때
-        // 2. username이 DB에 없을 때
-        // 3. password가 일치하지 않을 때
-        // 4. 나머지 알지 못하는 에러가 날 때
+        if (error instanceof  Error) {
+            if (error.message === "INVALID_CREDENTIALS") {
+                res.status(401).json({message: "아이디 또는 비밀번호가 일치하지 않습니다."});
+                return;
+            }
+        }
+
+        console.log(error);
+        res.status(500).json({message: "로그인 처리 중 서버 에러가 발생했습니다." });
     }
 };
 
