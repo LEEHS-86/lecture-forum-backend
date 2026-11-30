@@ -1,5 +1,5 @@
 import { type Request, type Response } from "express";
-import { User } from "../generated/prisma/client.ts";
+import { Prisma } from "../generated/prisma/client.ts";
 import userService from "../services/userService.ts";
 import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passwordUtility.ts";
@@ -40,22 +40,70 @@ const createUser = async (req: Request, res: Response) => {
 
         // 3-1. 데이터베이스에게 newUser 내용을 저장하도록 요청
         //      데이터베이스와 통신을 하는 일을 할 service도, 내부에서 일이 끝날 때 까지 기다려야 함
-        const result = await userService.createUser(newUser);
+
+        // 위에서 이미 password라는 이름의 변수를 쓰고 있음
+        // 구조분해할당을 하려고 하는데 -> 그래서 객체 안의 key 이름을 변수명으로 써서 구조분해할당을 해야되는데
+        //                            이미 쓰고 있는 상황이라 불가능함
+        //                            '이름을 바꿔서 쓰겠다'라고 password: 변수명  을 쓸 수 있음
+        const { password: _, ...etc } = await userService.createUser(newUser);
 
         // 4. 회원 가입이 됐다는 내용으로 택배를 보내야 함
         // 여기서부터는 응답(Response) 처리
         // res라는, 앞으로 응답에 나갈 박스에
         // result 결과를 json으로 가공하여 넣음
-        res.status(201).json(result);
+        res.status(201).json(etc);
     } catch (error) {
+        // try를 실행할 때 어디서든지 에러날 경우, catch 절이 실행이 됨
+
+        // 프리즈마에서 발생된 에러인지 내로잉
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            // Prisma error 객체 내부에 code 항목 값이 "P2002"인 것은
+            // 중복값이 있을 때의 에러코드임
+            if (error.code === "P2002") {
+                const errorMessage = error.message;
+
+                if (errorMessage.includes("username")) {
+                    res.status(409).json({ message: "이미 사용 중인 아이디입니다." });
+                }
+                if (errorMessage.includes("nickname")) {
+                    res.status(409).json({ message: "이미 사용 중인 닉네임입니다." });
+                }
+                if (errorMessage.includes("email")) {
+                    res.status(409).json({ message: "이미 사용 중인 이메일입니다." });
+                }
+            }
+        }
+
         console.log(error);
         res.status(500).json({ message: "유저 생성 중 오류가 발생되었습니다." });
     }
 };
 
+const login = async (req: Request, res: Response) => {
+    try {
+        // login 이라는 기능은,
+        // 들어온 비밀번호 값과 데이터베이스에서 조회해서 가져온 비밀번호 값을 비교하는 일
+        const { username, password }= req.body;
+
+        const user = await userService.getUserByUsername(username);
+        if (!user || user.deletedAt) {
+            throw new Error("INVALID_CREDENTIALS");
+        }
+
+        const isValid = await passwordUtility.verifyPassword(password, user.password); // 비밀번호 검증해서 맞으면 t, 틀리면 f
+        if (!isValid) {
+            throw new Error("INVALID_CREDENTIALS");
+        }
+
+        // 사용자 확인은 끝났고, 로그인 처리를 진행
+    } catch (error) {
+    }
+}
+
 const updateUser = (req: Request, res: Response) => {};
 
 export default {
     createUser,
+    login,
     updateUser,
 };
