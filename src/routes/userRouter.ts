@@ -8,6 +8,7 @@ import { loginSchema } from "../schemas/user/login.ts";
 
 const router = Router();
 
+                                // 입력값 검증
 router.post("/create", validate(createUserSchema), userController.createUser);
 router.post("/login", validate(loginSchema), userController.login);
 
