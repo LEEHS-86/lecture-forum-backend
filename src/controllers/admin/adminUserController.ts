@@ -8,7 +8,7 @@ import { AdminUpdateUserInputType } from "../../schemas/user/adminUpdateUser.ts"
 import { UserUpdateInput } from "../../generated/prisma/models/User.ts";
 
 
-const getUserList = (req: Request, res: Response) => {
+const getUserList = async (req: Request, res: Response) => {
     try {
         // 쿼리 스트링으로 들어온 값을 꺼내서 '검증'
         // 쿼리 스트링은 req.query
