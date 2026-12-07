@@ -1,5 +1,5 @@
 import prisma from "../config/prisma.ts";
-import { CategoryCreateInput, CategoryUpdateInput } from "../generated/prisma/models/Category.ts";
+import { CategoryCreateInput, CategoryUpdateInput } from "../generated/prisma/models/User.ts";
 import { CategoryState } from "../generated/prisma/enums.ts";
 
 const getCategoryById = async (id: number) => {

@@ -3,7 +3,7 @@ import { CreateCategoryInputType } from "../../schemas/category/createCategory.t
 import {
     CategoryCreateInput,
     CategoryUpdateInput,
-} from "../../generated/prisma/models/Category.ts";
+} from "../../generated/prisma/models/User.ts";
 import categoryService from "../../services/categoryService.ts";
 import { Prisma } from "../../generated/prisma/client.ts";
 import { AdminUpdateCategoryInputType } from "../../schemas/category/updateCategory.ts";
