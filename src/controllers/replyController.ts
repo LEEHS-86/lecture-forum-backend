@@ -24,6 +24,7 @@ const getReplyList = async (req: Request<{ postId: string }>, res: Response) => 
             data: result,
         });
     } catch (error) {
+        console.log(error);
         res.status(500).json({
             message: "댓글 목록을 불러오는데 서버 오류가 발생되었습니다.",
         });
