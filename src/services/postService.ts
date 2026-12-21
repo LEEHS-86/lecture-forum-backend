@@ -62,8 +62,6 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
         },
     });
 
-    console.log(list);
-
     const total = await prisma.post.count({
         where,
     });
