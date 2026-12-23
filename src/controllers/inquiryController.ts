@@ -20,7 +20,7 @@ const getInquiryList = async (req: AuthRequest, res: Response) => {
         const page = Number(req.query.page) || 1;
         const size = Number(req.query.size) || 20;
 
-        const result = await inquiryService.getInquiryList(userId, page, size);
+        const result = await inquiryService.getInquiryList(page, size, userId);
         res.status(200).json({
             message: "1:1문의 목록 조회가 완료되었습니다.",
             data: result,
@@ -47,7 +47,7 @@ const getInquiry = async (req: AuthRequest<{ inquiryId: string }>, res: Response
             return res.status(400).json({ message: "조회하려는 문의 ID가 존재하지 않습니다." });
         }
 
-        const result = await inquiryService.getInquiry(userId, inquiryId);
+        const result = await inquiryService.getInquiry(inquiryId, userId);
         res.status(200).json({
             message: "1:1 문의 조회가 완료되었습니다.",
             data: result,
@@ -171,7 +171,7 @@ const deleteInquiry = async (req: AuthRequest<{ inquiryId: string }>, res: Respo
             message: "1:1 문의 삭제 시 서버 오류가 발생되었습니다.",
         });
     }
-};
+}
 
 export default {
     getInquiryList,
